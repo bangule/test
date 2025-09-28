@@ -1,0 +1,19 @@
+name: hibrain-agent
+on:
+  schedule:
+    - cron: "0 0 * * *"   # 매일 09:00 KST 실행은 '0 0 * * *' UTC 기준이다
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install playwright python-telegram-bot==13.15 beautifulsoup4 lxml
+      - run: python -m playwright install --with-deps chromium
+      - run: python agent.py
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
